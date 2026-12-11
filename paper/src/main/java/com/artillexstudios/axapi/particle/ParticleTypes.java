@@ -1,8 +1,29 @@
 package com.artillexstudios.axapi.particle;
 
 import com.artillexstudios.axapi.packet.FriendlyByteBuf;
-import com.artillexstudios.axapi.particle.option.*;
-import com.artillexstudios.axapi.particle.type.*;
+import com.artillexstudios.axapi.particle.option.ColorParticleOption;
+import com.artillexstudios.axapi.particle.option.DustColorTransitionParticleOption;
+import com.artillexstudios.axapi.particle.option.DustParticleOption;
+import com.artillexstudios.axapi.particle.option.FloatParticleOption;
+import com.artillexstudios.axapi.particle.option.GeyserParticleOption;
+import com.artillexstudios.axapi.particle.option.IntegerParticleOption;
+import com.artillexstudios.axapi.particle.option.ItemStackParticleOption;
+import com.artillexstudios.axapi.particle.option.TrailParticleOption;
+import com.artillexstudios.axapi.particle.option.VibrationParticleOption;
+import com.artillexstudios.axapi.particle.type.BubbleColumnUpParticleType;
+import com.artillexstudios.axapi.particle.type.ColorParticleType;
+import com.artillexstudios.axapi.particle.type.DustColorTransitionParticleType;
+import com.artillexstudios.axapi.particle.type.DustParticleType;
+import com.artillexstudios.axapi.particle.type.FloatParticleType;
+import com.artillexstudios.axapi.particle.type.GeyserParticleType;
+import com.artillexstudios.axapi.particle.type.IntegerParticleType;
+import com.artillexstudios.axapi.particle.type.ItemStackParticleType;
+import com.artillexstudios.axapi.particle.type.SimpleParticleType;
+import com.artillexstudios.axapi.particle.type.SpellParticleType;
+import com.artillexstudios.axapi.particle.type.TrailParticleType;
+import com.artillexstudios.axapi.particle.type.VarIntParticleType;
+import com.artillexstudios.axapi.particle.type.VibrationParticleType;
+import com.artillexstudios.axapi.particle.type.WaterCurrentDownParticleType;
 import com.artillexstudios.axapi.utils.Maps;
 import com.artillexstudios.axapi.utils.Version;
 import com.artillexstudios.axapi.utils.featureflags.FeatureFlags;
@@ -56,6 +77,7 @@ public final class ParticleTypes {
     public static final ParticleType<IntegerParticleOption> ENTITY_EFFECT = new IntegerParticleType();
     public static final ParticleType<?> EXPLOSION_EMITTER = new SimpleParticleType();
     public static final ParticleType<?> EXPLOSION = new SimpleParticleType();
+    public static final ParticleType<?> FREEZING = new SimpleParticleType();
     public static final ParticleType<?> GUST = new SimpleParticleType();
     public static final ParticleType<?> SMALL_GUST = new SimpleParticleType();
     public static final ParticleType<?> GUST_EMITTER_LARGE = new SimpleParticleType();
@@ -106,8 +128,8 @@ public final class ParticleTypes {
     public static final ParticleType<?> SPLASH = new SimpleParticleType();
     public static final ParticleType<?> WITCH = new SimpleParticleType();
     public static final ParticleType<?> BUBBLE_POP = new SimpleParticleType();
-    public static final ParticleType<?> CURRENT_DOWN = new SimpleParticleType();
-    public static final ParticleType<?> BUBBLE_COLUMN_UP = new SimpleParticleType();
+    public static final ParticleType<?> CURRENT_DOWN = Version.getServerVersion().isNewerThanOrEqualTo(Version.v26_4) ? new WaterCurrentDownParticleType() : new SimpleParticleType();
+    public static final ParticleType<?> BUBBLE_COLUMN_UP = Version.getServerVersion().isNewerThanOrEqualTo(Version.v26_4) ? new BubbleColumnUpParticleType() : new SimpleParticleType();
     public static final ParticleType<?> NAUTILUS = new SimpleParticleType();
     public static final ParticleType<?> DOLPHIN = new SimpleParticleType();
     public static final ParticleType<?> CAMPFIRE_COSY_SMOKE = new SimpleParticleType();
@@ -191,6 +213,9 @@ public final class ParticleTypes {
         register(ParticleTypes.ENTITY_EFFECT);
         register(ParticleTypes.EXPLOSION_EMITTER);
         register(ParticleTypes.EXPLOSION);
+        if (Version.getServerVersion().isNewerThanOrEqualTo(Version.v26_4)) {
+            register(ParticleTypes.FREEZING);
+        }
         if (Version.getServerVersion().isNewerThanOrEqualTo(Version.v1_20_3)) {
             register(ParticleTypes.GUST);
             if (Version.getServerVersion().isOlderThan(Version.v1_20_4)) {
@@ -254,7 +279,9 @@ public final class ParticleTypes {
         if (Version.getServerVersion().isNewerThanOrEqualTo(Version.v1_20_4)) {
             register(ParticleTypes.ITEM_COBWEB);
         }
-        register(ParticleTypes.ITEM_SNOWBALL);
+        if (Version.getServerVersion().isOlderThan(Version.v26_4)) {
+            register(ParticleTypes.ITEM_SNOWBALL);
+        }
         register(ParticleTypes.LARGE_SMOKE);
         register(ParticleTypes.LAVA);
         register(ParticleTypes.MYCELIUM);

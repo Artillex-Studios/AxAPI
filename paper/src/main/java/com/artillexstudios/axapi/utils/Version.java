@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.function.BooleanSupplier;
 
 public enum Version {
+    v26_4(778, "v26_4", Arrays.asList("26.4", "26.4.1"), true),
     v26_3(777, "v26_3", Collections.singletonList("26.3"), true),
     v26_2(776, "v26_2", Collections.singletonList("26.2"), true),
     v26_1(775, "v26_1", Arrays.asList("26.1", "26.1.1"), true),

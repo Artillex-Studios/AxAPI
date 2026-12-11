@@ -13,7 +13,7 @@ java {
     }
 }
 
-def java25NmsModules = ["v26_1", "v26_2", "v26_3"]
+def java25NmsModules = ["v26_1", "v26_2", "v26_3", "v26_4"]
 
 dependencies {
     compileOnly project(path: ":api")
