@@ -15,6 +15,7 @@ public final class ClientboundPacketTypes {
     private static final Object2IntArrayMap<PacketType> REVERSE_PACKET_TYPES = new Object2IntArrayMap<>();
     public static final PacketType BUNDLE_DELIMITER = PacketType.createClientbound("BUNDLE", Version.v1_19_3, Version.FUTURE_RELEASE);
     public static final PacketType ADD_ENTITY = PacketType.createClientbound("ADD_ENTITY", Version.v1_18, Version.FUTURE_RELEASE);
+    public static final PacketType ADD_ENTITY_MOTION = PacketType.createClientbound("ADD_ENTITY_MOTION", Version.v26_4, Version.FUTURE_RELEASE);
     public static final PacketType ADD_EXPERIENCE_ORB = PacketType.createClientbound("ADD_EXPERIENCE_ORB", Version.v1_18, Version.v1_21_3);
     public static final PacketType ADD_MOB = PacketType.createClientbound("ADD_MOB", Version.v1_18, Version.v1_18_2);
     public static final PacketType ADD_PAINTING = PacketType.createClientbound("ADD_PAINTIN", Version.v1_18, Version.v1_18_2);
@@ -177,6 +178,7 @@ public final class ClientboundPacketTypes {
     public static void init() {
         register(BUNDLE_DELIMITER); // 1.19.4
         register(ADD_ENTITY);
+        register(ADD_ENTITY_MOTION); // 26.4
         register(ADD_EXPERIENCE_ORB);
         register(ADD_MOB);
         register(ADD_PAINTING);
