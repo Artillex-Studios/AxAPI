@@ -12,7 +12,7 @@ public final class OperatingSystemMetricsCollector implements MetricsCollector {
 
     public OperatingSystemMetricsCollector(Object systemInfo) {
         try {
-            Method operatingSystemGetter = Class.forName("oshi.SystemInfo").getDeclaredMethod("getOperatingSystem");
+            Method operatingSystemGetter = MetricsCollector.getOshiClass("SystemInfo").getDeclaredMethod("getOperatingSystem");
             Object operatingSystem = operatingSystemGetter.invoke(systemInfo);
             Method operatingSystemVersionGetter = Class.forName("oshi.software.os.OperatingSystem").getDeclaredMethod("getVersionInfo");
             this.operatingSystem = operatingSystemVersionGetter.invoke(operatingSystem).toString() + "|" + System.getProperty("os.name");

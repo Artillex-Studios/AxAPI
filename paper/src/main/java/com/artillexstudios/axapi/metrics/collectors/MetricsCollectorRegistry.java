@@ -28,7 +28,7 @@ public final class MetricsCollectorRegistry {
         register(OnlineModeMetricsCollector::new);
 
         try {
-            Object systemInfo = Class.forName("oshi.SystemInfo").getDeclaredConstructor().newInstance();
+            Object systemInfo = MetricsCollector.getOshiClass("SystemInfo").getDeclaredConstructor().newInstance();
             register(() -> new CPUModelMetricsCollector(systemInfo));
             register(() -> new OperatingSystemMetricsCollector(systemInfo));
         } catch (Exception exception) {

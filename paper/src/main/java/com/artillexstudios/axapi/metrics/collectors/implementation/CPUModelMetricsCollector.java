@@ -12,7 +12,7 @@ public final class CPUModelMetricsCollector implements MetricsCollector {
 
     public CPUModelMetricsCollector(Object systemInfo) {
         try {
-            Method hardwareInfoGetter = Class.forName("oshi.SystemInfo").getDeclaredMethod("getHardware");
+            Method hardwareInfoGetter = MetricsCollector.getOshiClass("SystemInfo").getDeclaredMethod("getHardware");
             Object hardwareInfo = hardwareInfoGetter.invoke(systemInfo);
             Method processorGetter = Class.forName("oshi.hardware.HardwareAbstractionLayer").getDeclaredMethod("getProcessor");
             Object centralProcessingUnit = processorGetter.invoke(hardwareInfo);
