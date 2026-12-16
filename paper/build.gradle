@@ -2,10 +2,10 @@ group = 'com.artillexstudios.axapi.paper'
 version = rootProject.version
 
 dependencies {
-    implementation("com.github.Artillex-Studios.Lamp:common:86806009dd") {
+    implementation("com.github.Artillex-Studios.Lamp:common:e1f2c59995") {
         exclude group: 'net.kyori', module: 'adventure'
     }
-    implementation("com.github.Artillex-Studios.Lamp:bukkit:86806009dd") {
+    implementation("com.github.Artillex-Studios.Lamp:bukkit:e1f2c59995") {
         exclude group: 'net.kyori', module: 'adventure'
     }
 
