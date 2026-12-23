@@ -120,7 +120,7 @@ public class PacketEntity implements com.artillexstudios.axapi.packetentity.Pack
     public void teleport(Location location) {
         Preconditions.checkNotNull(location, "Can't teleport a packetentity to a null location!");
         Location got = this.location.get();
-        if (got.getX() == this.vec3.x() && got.getY() == this.vec3.y() && got.getZ() == this.vec3.z() && got.getYaw() == location.getYaw() && got.getPitch() == location.getPitch()) {
+        if (location.getX() == this.vec3.x() && location.getY() == this.vec3.y() && location.getZ() == this.vec3.z() && got.getYaw() == location.getYaw() && got.getPitch() == location.getPitch()) {
             LogUtils.info("Skipping unnecessary teleport!");
             return;
         }
