@@ -86,6 +86,8 @@ public class PacketEntity implements com.artillexstudios.axapi.packetentity.Pack
         this.type = net.minecraft.world.entity.EntityType.byString(entityType.getName()).orElse(net.minecraft.world.entity.EntityType.ARMOR_STAND);
         this.meta = EntityMetaFactory.getForType(entityType);
         this.location = location;
+        this.vec3 = new Vec3(location.getX(), location.getY(), location.getZ());
+        this.codec.setBase(this.vec3);
         this.handSlots = NonNullList.withSize(2, ItemStack.EMPTY);
         this.armorSlots = NonNullList.withSize(4, ItemStack.EMPTY);
     }
@@ -261,7 +263,7 @@ public class PacketEntity implements com.artillexstudios.axapi.packetentity.Pack
                 this.codec.setBase(vec3);
 
                 if (!flag6) {
-                    this.tracker.broadcast(new ClientboundMoveEntityPacket.PosRot(this.id, (short) ((int) k), (short) ((int) l), (short) ((int) i1), (byte) ((int) (location.getYaw() * 256.0F / 360.0F)), (byte) ((int) (location.getPitch() * 256.0F / 360.0F)), true));
+                    this.tracker.broadcast(new ClientboundMoveEntityPacket.PosRot(this.id, (short) (k), (short) (l), (short) (i1), (byte) ((int) (location.getYaw() * 256.0F / 360.0F)), (byte) ((int) (location.getPitch() * 256.0F / 360.0F)), true));
                     LogUtils.info("Sending relative move to {}. Location: {}", this.vec3, this.location);
                 } else {
                     this.tracker.broadcast(ClientboundTeleportEntityWrapper.createNew(this, this.location));
