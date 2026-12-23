@@ -61,4 +61,7 @@ public final class Accessors {
     public static final EntityDataAccessor<ResolvableProfile> PROFILE = EntityDataSerializers.RESOLVABLE_PROFILE.createAccessor(17);
     public static final EntityDataAccessor<Boolean> IMMOVABLE = EntityDataSerializers.BOOLEAN.createAccessor(18);
     public static final EntityDataAccessor<Optional<Component>> DESCRIPTION = EntityDataSerializers.OPTIONAL_COMPONENT.createAccessor(19);
+    public static final EntityDataAccessor<Float> INTERACT_WIDTH = EntityDataSerializers.FLOAT.createAccessor(8);
+    public static final EntityDataAccessor<Float> INTERACT_HEIGHT = EntityDataSerializers.FLOAT.createAccessor(9);
+    public static final EntityDataAccessor<Boolean> INTERACT_RESPONSIVE = EntityDataSerializers.BOOLEAN.createAccessor(10);
 }

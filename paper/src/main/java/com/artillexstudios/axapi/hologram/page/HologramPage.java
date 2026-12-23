@@ -85,6 +85,11 @@ public abstract class HologramPage<T, Z extends HologramType<T>> {
         return this.clickHandler;
     }
 
+    /**
+     * Set the MetaHandler of this HologramPage. In cases this can be called for different entities,
+     * like an InteractionMeta for clickable holograms.
+     * @param metaHandler The consumer that handles EntityMeta modification
+     */
     public void setEntityMetaHandler(Consumer<EntityMeta> metaHandler) {
         this.metaHandler = metaHandler;
     }
