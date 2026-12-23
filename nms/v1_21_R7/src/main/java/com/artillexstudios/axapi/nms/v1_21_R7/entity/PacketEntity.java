@@ -59,6 +59,7 @@ import java.util.ListIterator;
 import java.util.Set;
 import java.util.UUID;
 import java.util.WeakHashMap;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 
 public class PacketEntity implements com.artillexstudios.axapi.packetentity.PacketEntity {
@@ -70,7 +71,8 @@ public class PacketEntity implements com.artillexstudios.axapi.packetentity.Pack
     private final NonNullList<ItemStack> handSlots;
     private final NonNullList<ItemStack> armorSlots;
     private final UUID uuid = UUID.randomUUID();
-    private Location location;
+    private final AtomicReference<Location> location = new AtomicReference<>();
+    private Location shouldMoveToLocation;
     private volatile EntityTracker.TrackedEntity tracker;
     private List<SynchedEntityData.DataValue<?>> trackedValues;
     private Vec3 vec3;
@@ -87,7 +89,7 @@ public class PacketEntity implements com.artillexstudios.axapi.packetentity.Pack
         this.id = ServerWrapper.INSTANCE.nextEntityId();
         this.type = net.minecraft.world.entity.EntityType.byString(entityType.getName()).orElse(net.minecraft.world.entity.EntityType.ARMOR_STAND);
         this.meta = EntityMetaFactory.getForType(entityType);
-        this.location = location;
+        this.location.set(location);
         this.vec3 = new Vec3(location.getX(), location.getY(), location.getZ());
         this.codec.setBase(this.vec3);
         this.handSlots = NonNullList.withSize(2, ItemStack.EMPTY);
@@ -117,17 +119,13 @@ public class PacketEntity implements com.artillexstudios.axapi.packetentity.Pack
     @Override
     public void teleport(Location location) {
         Preconditions.checkNotNull(location, "Can't teleport a packetentity to a null location!");
-        Location previousLocation = location;
-        this.location = location;
-        synchronized (this.codec) {
-            if (this.location.getX() == this.vec3.x() && this.location.getY() == this.vec3.y() && this.location.getZ() == this.vec3.z() && previousLocation.getYaw() == location.getYaw() && previousLocation.getPitch() == location.getPitch()) {
-                LogUtils.info("Skipping unnecessary teleport!");
-                return;
-            }
-
-            this.vec3 = new Vec3(location.getX(), location.getY(), location.getZ());
-            this.shouldTeleport = true;
+        Location got = this.location.get();
+        if (got.getX() == this.vec3.x() && got.getY() == this.vec3.y() && got.getZ() == this.vec3.z() && got.getYaw() == location.getYaw() && got.getPitch() == location.getPitch()) {
+            LogUtils.info("Skipping unnecessary teleport!");
+            return;
         }
+        this.shouldMoveToLocation = location;
+        this.shouldTeleport = true;
     }
 
     @Override
@@ -137,7 +135,7 @@ public class PacketEntity implements com.artillexstudios.axapi.packetentity.Pack
 
     @Override
     public Location location() {
-        return this.location;
+        return this.location.get();
     }
 
     @Override
@@ -264,6 +262,7 @@ public class PacketEntity implements com.artillexstudios.axapi.packetentity.Pack
         if (this.shouldTeleport) {
             synchronized (this.codec) {
                 this.shouldTeleport = false;
+                this.vec3 = new Vec3(this.shouldMoveToLocation.getX(), this.shouldMoveToLocation.getY(), this.shouldMoveToLocation.getZ());
                 long k = this.codec.encodeX(vec3);
                 long l = this.codec.encodeY(vec3);
                 long i1 = this.codec.encodeZ(vec3);
@@ -271,12 +270,13 @@ public class PacketEntity implements com.artillexstudios.axapi.packetentity.Pack
                 this.codec.setBase(this.codec.decode(k, l, i1));
 
                 if (!flag6) {
-                    this.tracker.broadcast(new ClientboundMoveEntityPacket.PosRot(this.id, (short) (k), (short) (l), (short) (i1), (byte) ((int) (location.getYaw() * 256.0F / 360.0F)), (byte) ((int) (location.getPitch() * 256.0F / 360.0F)), true));
-                    LogUtils.info("Sending relative move to {}. Location: {}", this.vec3, this.location);
+                    this.tracker.broadcast(new ClientboundMoveEntityPacket.PosRot(this.id, (short) (k), (short) (l), (short) (i1), (byte) ((int) (shouldMoveToLocation.getYaw() * 256.0F / 360.0F)), (byte) ((int) (shouldMoveToLocation.getPitch() * 256.0F / 360.0F)), true));
+                    LogUtils.info("Sending relative move to {}. Location: {}", this.vec3, this.shouldMoveToLocation);
                 } else {
-                    this.tracker.broadcast(ClientboundTeleportEntityWrapper.createNew(this, this.location));
+                    this.tracker.broadcast(ClientboundTeleportEntityWrapper.createNew(this, this.shouldMoveToLocation));
                     LogUtils.info("Sending teleport to {}. Location: {}", this.vec3, this.location);
                 }
+                this.location.set(this.shouldMoveToLocation);
             }
         }
     }
@@ -321,7 +321,7 @@ public class PacketEntity implements com.artillexstudios.axapi.packetentity.Pack
         if (this.riddenEntityId != -1) {
             list.add(ClientboundSetPassengersWrapper.createNew(this.riddenEntityId, new int[]{this.id}));
         }
-        list.add(new ClientboundEntityPositionSyncPacket(this.id, new PositionMoveRotation(this.vec3, Vec3.ZERO, this.location.getYaw(), this.location.getPitch()), true));
+        list.add(new ClientboundEntityPositionSyncPacket(this.id, new PositionMoveRotation(this.vec3, Vec3.ZERO, this.location.get().getYaw(), this.location.get().getPitch()), true));
 
         FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
         buf.writeVarInt(this.id);
@@ -382,8 +382,8 @@ public class PacketEntity implements com.artillexstudios.axapi.packetentity.Pack
 
     @Override
     public void rotate(float yaw, float pitch) {
-        this.location.setYaw(yaw);
-        this.location.setPitch(pitch);
+        this.location.get().setYaw(yaw);
+        this.location.get().setPitch(pitch);
 
         this.tracker.broadcast(new ClientboundMoveEntityPacket.Rot(this.id, (byte) Mth.floor(yaw * 256.0F / 360.0F), (byte) Mth.floor(pitch * 256.0F / 360.0F), true));
     }
