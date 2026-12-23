@@ -115,9 +115,10 @@ public class PacketEntity implements com.artillexstudios.axapi.packetentity.Pack
     @Override
     public void teleport(Location location) {
         Preconditions.checkNotNull(location, "Can't teleport a packetentity to a null location!");
+        Location previousLocation = location;
         this.location = location;
         synchronized (this.codec) {
-            if (this.location.getX() == this.vec3.x() && this.location.getY() == this.vec3.y() && this.location.getZ() == this.vec3.z()) {
+            if (this.location.getX() == this.vec3.x() && this.location.getY() == this.vec3.y() && this.location.getZ() == this.vec3.z() && previousLocation.getYaw() == location.getYaw() && previousLocation.getPitch() == location.getPitch()) {
                 LogUtils.info("Skipping unnecessary teleport!");
                 return;
             }
@@ -265,7 +266,7 @@ public class PacketEntity implements com.artillexstudios.axapi.packetentity.Pack
                 long l = this.codec.encodeY(vec3);
                 long i1 = this.codec.encodeZ(vec3);
                 boolean flag6 = k < -32768L || k > 32767L || l < -32768L || l > 32767L || i1 < -32768L || i1 > 32767L;
-                this.codec.setBase(vec3);
+                this.codec.setBase(this.codec.decode(k, l, i1));
 
                 if (!flag6) {
                     this.tracker.broadcast(new ClientboundMoveEntityPacket.PosRot(this.id, (short) (k), (short) (l), (short) (i1), (byte) ((int) (location.getYaw() * 256.0F / 360.0F)), (byte) ((int) (location.getPitch() * 256.0F / 360.0F)), true));
