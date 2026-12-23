@@ -49,7 +49,7 @@ public class BlockHologramPage extends HologramPage<BlockData, HologramType<Bloc
 
     private void create() {
         BlockDisplayMeta meta = (BlockDisplayMeta) this.blockDisplay.meta();
-        meta.blockData();
+        meta.blockData(this.content);
         if (this.getEntityMetaHandler() != null) {
             this.getEntityMetaHandler().accept(meta);
         }
