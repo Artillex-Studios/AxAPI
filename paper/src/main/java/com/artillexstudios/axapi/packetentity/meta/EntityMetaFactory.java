@@ -3,6 +3,7 @@ package com.artillexstudios.axapi.packetentity.meta;
 import com.artillexstudios.axapi.packetentity.meta.entity.AreaEffectCloudMeta;
 import com.artillexstudios.axapi.packetentity.meta.entity.ArmorStandMeta;
 import com.artillexstudios.axapi.packetentity.meta.entity.BlockDisplayMeta;
+import com.artillexstudios.axapi.packetentity.meta.entity.InteractionMeta;
 import com.artillexstudios.axapi.packetentity.meta.entity.ItemDisplayMeta;
 import com.artillexstudios.axapi.packetentity.meta.entity.ItemEntityMeta;
 import com.artillexstudios.axapi.packetentity.meta.entity.MannequinMeta;
@@ -23,6 +24,7 @@ public class EntityMetaFactory {
         register(EntityType.TEXT_DISPLAY, TextDisplayMeta::new);
         register(EntityType.BLOCK_DISPLAY, BlockDisplayMeta::new);
         register(EntityType.ITEM_DISPLAY, ItemDisplayMeta::new);
+        register(EntityType.INTERACTION, InteractionMeta::new);
         if (Version.getServerVersion().isNewerThanOrEqualTo(Version.v1_21_7)) {
             register(EntityType.valueOf("MANNEQUIN"), MannequinMeta::new);
         }
