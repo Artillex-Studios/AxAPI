@@ -19,6 +19,7 @@ import com.artillexstudios.axapi.packetentity.tracker.EntityTracker;
 import com.artillexstudios.axapi.placeholders.PaperPlaceholderHandler;
 import com.artillexstudios.axapi.placeholders.PlaceholderParameters;
 import com.artillexstudios.axapi.utils.EquipmentSlot;
+import com.google.common.base.Preconditions;
 import com.google.common.collect.Lists;
 import com.mojang.datafixers.util.Pair;
 import io.netty.buffer.Unpooled;
@@ -66,7 +67,8 @@ public class PacketEntity implements com.artillexstudios.axapi.packetentity.Pack
     private final NonNullList<ItemStack> handSlots;
     private final NonNullList<ItemStack> armorSlots;
     private final UUID uuid = UUID.randomUUID();
-    private Location location;
+    private volatile Location location;
+    private Location nextLocation;
     private volatile EntityTracker.TrackedEntity tracker;
     private List<SynchedEntityData.DataValue<?>> trackedValues;
     private Vec3 vec3;
@@ -110,9 +112,14 @@ public class PacketEntity implements com.artillexstudios.axapi.packetentity.Pack
 
     @Override
     public void teleport(Location location) {
-        this.location = location;
+        Preconditions.checkNotNull(location, "Can't teleport a packetentity to a null location!");
         synchronized (this.codec) {
-            this.vec3 = new Vec3(location.getX(), location.getY(), location.getZ());
+            Location current = this.location;
+            if (location.getX() == this.vec3.x() && location.getY() == this.vec3.y() && location.getZ() == this.vec3.z() && current.getYaw() == location.getYaw() && current.getPitch() == location.getPitch()) {
+                return;
+            }
+
+            this.nextLocation = location;
             this.shouldTeleport = true;
         }
     }
@@ -251,17 +258,29 @@ public class PacketEntity implements com.artillexstudios.axapi.packetentity.Pack
         if (this.shouldTeleport) {
             synchronized (this.codec) {
                 this.shouldTeleport = false;
+                if (this.nextLocation == null) {
+                    return;
+                }
+
+                Vec3 vec3 = new Vec3(this.nextLocation.getX(), this.nextLocation.getY(), this.nextLocation.getZ());
                 long k = this.codec.encodeX(vec3);
                 long l = this.codec.encodeY(vec3);
                 long i1 = this.codec.encodeZ(vec3);
                 boolean flag6 = k < -32768L || k > 32767L || l < -32768L || l > 32767L || i1 < -32768L || i1 > 32767L;
-                this.codec.setBase(vec3);
 
                 if (!flag6) {
-                    this.tracker.broadcast(new ClientboundMoveEntityPacket.PosRot(this.id, (short) ((int) k), (short) ((int) l), (short) ((int) i1), (byte) ((int) (location.getYaw() * 256.0F / 360.0F)), (byte) ((int) (location.getPitch() * 256.0F / 360.0F)), true));
+                    Vec3 decode = this.codec.decode(k, l, i1);
+                    this.codec.setBase(decode);
+                    vec3 = decode;
+                    this.tracker.broadcast(new ClientboundMoveEntityPacket.PosRot(this.id, (short) (k), (short) (l), (short) (i1), (byte) ((int) (nextLocation.getYaw() * 256.0F / 360.0F)), (byte) ((int) (nextLocation.getPitch() * 256.0F / 360.0F)), true));
                 } else {
-                    this.tracker.broadcast(ClientboundTeleportEntityWrapper.createNew(this, this.location));
+                    this.codec.setBase(vec3);
+                    this.tracker.broadcast(ClientboundTeleportEntityWrapper.createNew(this, this.nextLocation));
                 }
+
+                this.location = this.nextLocation;
+                this.vec3 = vec3;
+                this.nextLocation = null;
             }
         }
     }
