@@ -19,6 +19,7 @@ import com.artillexstudios.axapi.packetentity.tracker.EntityTracker;
 import com.artillexstudios.axapi.placeholders.PaperPlaceholderHandler;
 import com.artillexstudios.axapi.placeholders.PlaceholderParameters;
 import com.artillexstudios.axapi.utils.EquipmentSlot;
+import com.artillexstudios.axapi.utils.logging.LogUtils;
 import com.google.common.base.Preconditions;
 import com.google.common.collect.Lists;
 import com.mojang.datafixers.util.Pair;
@@ -261,8 +262,10 @@ public class PacketEntity implements com.artillexstudios.axapi.packetentity.Pack
 
                 if (!flag6) {
                     this.tracker.broadcast(new ClientboundMoveEntityPacket.PosRot(this.id, (short) ((int) k), (short) ((int) l), (short) ((int) i1), (byte) ((int) (location.getYaw() * 256.0F / 360.0F)), (byte) ((int) (location.getPitch() * 256.0F / 360.0F)), true));
+                    LogUtils.info("Sending relative move to {}. Location: {}", this.vec3, this.location);
                 } else {
                     this.tracker.broadcast(ClientboundTeleportEntityWrapper.createNew(this, this.location));
+                    LogUtils.info("Sending teleport to {}. Location: {}", this.vec3, this.location);
                 }
             }
         }
