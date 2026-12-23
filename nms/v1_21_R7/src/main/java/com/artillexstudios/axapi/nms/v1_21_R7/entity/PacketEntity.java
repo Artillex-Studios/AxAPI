@@ -117,6 +117,11 @@ public class PacketEntity implements com.artillexstudios.axapi.packetentity.Pack
         Preconditions.checkNotNull(location, "Can't teleport a packetentity to a null location!");
         this.location = location;
         synchronized (this.codec) {
+            if (this.location.getX() == this.vec3.x() && this.location.getY() == this.vec3.y() && this.location.getZ() == this.vec3.z()) {
+                LogUtils.info("Skipping unnecessary teleport!");
+                return;
+            }
+
             this.vec3 = new Vec3(location.getX(), location.getY(), location.getZ());
             this.shouldTeleport = true;
         }
@@ -262,10 +267,10 @@ public class PacketEntity implements com.artillexstudios.axapi.packetentity.Pack
                 boolean flag6 = k < -32768L || k > 32767L || l < -32768L || l > 32767L || i1 < -32768L || i1 > 32767L;
                 this.codec.setBase(vec3);
 
-                if (!flag6) {
+                /*if (!flag6) {
                     this.tracker.broadcast(new ClientboundMoveEntityPacket.PosRot(this.id, (short) (k), (short) (l), (short) (i1), (byte) ((int) (location.getYaw() * 256.0F / 360.0F)), (byte) ((int) (location.getPitch() * 256.0F / 360.0F)), true));
                     LogUtils.info("Sending relative move to {}. Location: {}", this.vec3, this.location);
-                } else {
+                } else */{
                     this.tracker.broadcast(ClientboundTeleportEntityWrapper.createNew(this, this.location));
                     LogUtils.info("Sending teleport to {}. Location: {}", this.vec3, this.location);
                 }
