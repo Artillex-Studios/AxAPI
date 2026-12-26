@@ -6,6 +6,7 @@ import com.artillexstudios.axapi.packetentity.meta.entity.BlockDisplayMeta;
 import com.artillexstudios.axapi.packetentity.meta.entity.InteractionMeta;
 import com.artillexstudios.axapi.packetentity.meta.entity.ItemDisplayMeta;
 import com.artillexstudios.axapi.packetentity.meta.entity.ItemEntityMeta;
+import com.artillexstudios.axapi.packetentity.meta.entity.ItemFrameMeta;
 import com.artillexstudios.axapi.packetentity.meta.entity.MannequinMeta;
 import com.artillexstudios.axapi.packetentity.meta.entity.TextDisplayMeta;
 import com.artillexstudios.axapi.utils.Version;
@@ -25,6 +26,7 @@ public class EntityMetaFactory {
         register(EntityType.BLOCK_DISPLAY, BlockDisplayMeta::new);
         register(EntityType.ITEM_DISPLAY, ItemDisplayMeta::new);
         register(EntityType.INTERACTION, InteractionMeta::new);
+        register(EntityType.ITEM_FRAME, ItemFrameMeta::new);
         if (Version.getServerVersion().isNewerThanOrEqualTo(Version.v1_21_7)) {
             register(EntityType.valueOf("MANNEQUIN"), MannequinMeta::new);
         }

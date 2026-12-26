@@ -3,6 +3,7 @@ package com.artillexstudios.axapi.packetentity.meta.serializer;
 import com.artillexstudios.axapi.items.WrappedItemStack;
 import com.artillexstudios.axapi.particle.ParticleData;
 import com.artillexstudios.axapi.particle.ParticleOption;
+import com.artillexstudios.axapi.utils.Direction;
 import com.artillexstudios.axapi.utils.Quaternion;
 import com.artillexstudios.axapi.utils.ResolvableProfile;
 import com.artillexstudios.axapi.utils.Vector3f;
@@ -64,4 +65,7 @@ public final class Accessors {
     public static final EntityDataAccessor<Float> INTERACT_WIDTH = EntityDataSerializers.FLOAT.createAccessor(8);
     public static final EntityDataAccessor<Float> INTERACT_HEIGHT = EntityDataSerializers.FLOAT.createAccessor(9);
     public static final EntityDataAccessor<Boolean> INTERACT_RESPONSIVE = EntityDataSerializers.BOOLEAN.createAccessor(10);
+    public static final EntityDataAccessor<Direction> ITEM_FRAME_DIRECTION = EntityDataSerializers.DIRECTION.createAccessor(8);
+    public static final EntityDataAccessor<WrappedItemStack> ITEM_FRAME_SLOT = EntityDataSerializers.ITEM_STACK.createAccessor(9);
+    public static final EntityDataAccessor<Integer> ITEM_FRAME_ROTATION = EntityDataSerializers.INT.createAccessor(10);
 }
